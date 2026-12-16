@@ -24,6 +24,13 @@ In demo mode you can sign in as `admin`, `hm`, `vp`, `teacher`, `student` or `pa
 
 Checks: `npm run typecheck`.
 
+### Test in a web browser
+
+```bash
+npx expo start --web          # or: npm run web — opens http://localhost:8081
+```
+Use the browser's device toolbar (Chrome: Cmd+Option+I, then Cmd+Shift+M) to view it at phone size. The web version uses `localStorage` instead of the phone's secure storage. Use it for quick testing only; the store apps are the real product.
+
 ## Configure
 
 | Setting (`.env` / `eas.json`) | Purpose |

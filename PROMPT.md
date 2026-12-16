@@ -69,7 +69,7 @@ The data shapes are defined in `src/types.ts`.
 - **Profile**: account details, role badge, portal links, sign out
 
 **Quality bar**
-- `npx tsc --noEmit` must pass. `npx expo export` must bundle for iOS and Android.
+- `npx tsc --noEmit` must pass. `npx expo export` must bundle for iOS, Android and web (`npx expo start --web` for browser testing).
 - Support light and dark mode, safe areas, pull-to-refresh, and clear loading, error and empty states.
 - Store bundle IDs are `org.aps.dashboard` (iOS and Android). Version and build numbers are managed by EAS (`autoIncrement`).
 
@@ -89,3 +89,4 @@ The data shapes are defined in `src/types.ts`.
 ## 3. Changelog
 - 2026-12-16: Initial version. Expo + TypeScript app with roles admin, VP, HM, teacher and student, role-based dashboards, an existing-API client with demo mode, and EAS store config.
 - 2026-12-16: Added the **Parent** role and Parent Portal (My Children tab), plus in-app links to the **APS Dashboard** and **Parent Portal** websites.
+- 2026-12-16: Added web support (`react-dom`, `react-native-web`) for testing in a browser.
