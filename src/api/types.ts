@@ -1,5 +1,5 @@
 import type {
-  Announcement, Child, ClassSection, GradeItem, Homework, Person, ReportItem, Stat, TimetableSlot, User,
+  Announcement, AppNotification, Child, ClassSection, ModuleData, GradeItem, Homework, Person, ReportItem, Stat, TimetableSlot, User,
 } from '../types';
 
 export interface LoginResult {
@@ -29,6 +29,9 @@ export interface SchoolApi {
   getTimetable(): Promise<TimetableSlot[]>;
   /** Parent Portal: only the children linked to the signed-in parent. */
   getChildren(): Promise<Child[]>;
+  /** Display-only content of one module, already scoped to the signed-in user by the server. */
+  getModule(id: string): Promise<ModuleData>;
+  getNotifications(): Promise<AppNotification[]>;
 }
 
 export class ApiError extends Error {

@@ -92,4 +92,6 @@ export class HttpSchoolApi implements SchoolApi {
   getReports() { return this.request<any>('/reports'); }
   getTimetable() { return this.request<any>('/timetable'); }
   getChildren() { return this.request<any>('/parent/children'); }
+  getModule(id: string) { return this.request<any>(`/modules/${encodeURIComponent(id)}`); }
+  getNotifications() { return this.request<any>('/notifications'); }
 }

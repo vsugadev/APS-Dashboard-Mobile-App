@@ -91,14 +91,57 @@ export function canAny(role: Role | undefined | null, permissions: Permission[])
   return permissions.some((p) => can(role, p));
 }
 
+/**
+ * Which modules each role can open (Modules tab). The server must apply the same rules
+ * and scope the data (e.g. a teacher's attendance = own classes, a parent's = own children).
+ */
+const ALL: Role[] = ['admin', 'hm', 'vp', 'teacher', 'student', 'parent'];
+const LEADERS: Role[] = ['admin', 'hm', 'vp'];
+
+export const MODULE_ACCESS = {
+  attendance: ALL,
+  grades: ['admin', 'hm', 'vp', 'teacher', 'student', 'parent'],
+  'report-cards': ['admin', 'hm', 'vp', 'student', 'parent'],
+  homework: ['teacher', 'student', 'parent'],
+  timetable: ['teacher', 'student', 'parent'],
+  exams: ALL,
+  calendar: ALL,
+  announcements: ALL,
+  messages: ALL,
+  fees: ['admin', 'hm', 'student', 'parent'],
+  library: ['admin', 'teacher', 'student'],
+  transport: ['admin', 'hm', 'vp', 'student', 'parent'],
+  leave: ['admin', 'hm', 'vp', 'teacher', 'parent'],
+  discipline: ['admin', 'hm', 'vp', 'teacher', 'parent'],
+  cafeteria: ALL,
+  documents: ALL,
+  staff: [...LEADERS, 'teacher'],
+  students: [...LEADERS, 'teacher'],
+  users: ['admin'],
+  admissions: ['admin', 'hm'],
+  reports: LEADERS,
+  'audit-log': ['admin'],
+} as const satisfies Record<string, readonly Role[]>;
+
+export type ModuleId = keyof typeof MODULE_ACCESS;
+
+export function canOpenModule(role: Role | undefined | null, id: string): boolean {
+  const roles = (MODULE_ACCESS as Record<string, readonly Role[]>)[id];
+  return !!role && !!roles && roles.includes(role);
+}
+
 /** Which bottom tabs each role sees. A tab not listed here is hidden and its route is blocked. */
 export const TAB_ACCESS = {
   index: ['admin', 'hm', 'vp', 'teacher', 'student', 'parent'],
   classes: ['admin', 'hm', 'vp', 'teacher', 'student'],
   children: ['parent'],
+  modules: ['admin', 'hm', 'vp', 'teacher', 'student', 'parent'],
+  notifications: ['admin', 'hm', 'vp', 'teacher', 'student', 'parent'],
+  profile: ['admin', 'hm', 'vp', 'teacher', 'student', 'parent'],
+  // Hidden from the tab bar, opened from the Modules screen:
   people: ['admin', 'hm', 'vp', 'teacher'],
   reports: ['admin', 'hm', 'vp'],
-  profile: ['admin', 'hm', 'vp', 'teacher', 'student', 'parent'],
+  'module/[id]': ['admin', 'hm', 'vp', 'teacher', 'student', 'parent'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type TabName = keyof typeof TAB_ACCESS;

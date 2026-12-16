@@ -95,3 +95,28 @@ export interface Child {
   average: string;
   homeworkDue: number;
 }
+
+/** Generic, display-only content for a module screen. */
+export interface ModuleItem {
+  id: string;
+  title: string;
+  subtitle?: string;
+  right?: string;
+  badge?: { text: string; tone: 'good' | 'warn' | 'bad' | 'neutral' };
+}
+
+export interface ModuleData {
+  stats?: Stat[];
+  sections: { title: string; items: ModuleItem[] }[];
+  /** Optional note shown at the bottom, e.g. "Pay fees in the Parent Portal". */
+  footnote?: string;
+}
+
+export interface AppNotification {
+  id: string;
+  title: string;
+  body: string;
+  date: string;
+  module?: string;
+  unread?: boolean;
+}

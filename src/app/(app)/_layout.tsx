@@ -7,13 +7,17 @@ import { useTheme } from '../../theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
-const TABS: { name: TabName; title: string; icon: IconName }[] = [
+const TABS: { name: TabName; title: string; icon: IconName; hidden?: boolean }[] = [
   { name: 'index', title: 'Home', icon: 'home' },
   { name: 'classes', title: 'Classes', icon: 'school' },
   { name: 'children', title: 'My Children', icon: 'people-circle' },
-  { name: 'people', title: 'People', icon: 'people' },
-  { name: 'reports', title: 'Reports', icon: 'bar-chart' },
+  { name: 'modules', title: 'Modules', icon: 'apps' },
+  { name: 'notifications', title: 'Alerts', icon: 'notifications' },
   { name: 'profile', title: 'Profile', icon: 'person-circle' },
+  // Not in the tab bar; opened from the Modules screen.
+  { name: 'people', title: 'People', icon: 'people', hidden: true },
+  { name: 'reports', title: 'Reports', icon: 'bar-chart', hidden: true },
+  { name: 'module/[id]', title: 'Module', icon: 'apps', hidden: true },
 ];
 
 export default function AppTabs() {
@@ -21,6 +25,7 @@ export default function AppTabs() {
   const { canSeeTab } = useAuth();
   return (
     <Tabs
+      backBehavior="history"
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: t.primary,
@@ -35,6 +40,7 @@ export default function AppTabs() {
             name={tab.name}
             options={{
               title: tab.title,
+              href: tab.hidden ? null : undefined,
               tabBarIcon: ({ color, size }) => <Ionicons name={tab.icon} color={color as string} size={size} />,
             }}
           />

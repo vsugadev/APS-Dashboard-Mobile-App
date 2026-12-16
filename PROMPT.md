@@ -57,21 +57,44 @@ You are a senior React Native engineer. Build and maintain the **APS Dashboard M
 | GET | `/reports` | admin, hm, vp | `ReportItem[]` |
 | GET | `/timetable` | teacher, student | `TimetableSlot[]` |
 | GET | `/parent/children` | parent | `Child[]` |
+| GET | `/modules/{id}` | per MODULE_ACCESS, scoped to the user | `ModuleData` (stats, sections of items, footnote) |
+| GET | `/notifications` | all | `AppNotification[]` |
 
 The data shapes are defined in `src/types.ts`.
 
-**Screens (bottom tabs)**
-- **Home**: a role-specific dashboard (`src/dashboards/*`) with stat tiles, today's items, announcements and portal buttons
-- **Classes**: classes and timetable (all roles except parent)
-- **My Children**: the Parent Portal (parent only)
-- **People**: users, staff and students (admin, hm, vp, teacher)
-- **Reports**: admin, hm, vp
+**Screens (bottom tabs, max 5 per role)**
+- **Home**: a role-specific dashboard (`src/dashboards/*`) with Quick access tiles, stat tiles, today's items, announcements and portal buttons
+- **Classes** (all roles except parent) / **My Children** (parent only: the Parent Portal)
+- **Modules**: a grid of every module the role may open, grouped Academics / Communication / Student life / Administration
+- **Alerts**: notifications; tapping one opens its module
 - **Profile**: account details, role badge, portal links, sign out
+- Hidden routes opened from Modules: `people` (staff/students/users), `reports`, `module/[id]` (one generic display-only screen for every other module)
+
+**Modules (22): access in `MODULE_ACCESS` (`src/rbac/permissions.ts`), catalog in `src/modules/registry.ts`**
+| Module | Roles |
+|---|---|
+| attendance, exams, calendar, announcements (Notice Board), messages, documents, cafeteria | all 6 |
+| grades | admin, hm, vp, teacher (gradebook), student (own), parent (children) |
+| report-cards | admin, hm, vp, student, parent |
+| homework, timetable | teacher, student, parent |
+| fees | admin, hm (summary), student, parent (own) |
+| library | admin, teacher, student |
+| transport | admin, hm, vp, student, parent |
+| discipline (Behavior) | admin, hm, vp, teacher, parent |
+| leave | admin, hm, vp (staff leave), teacher (own), parent (absence notes) |
+| staff, students | admin, hm, vp, teacher (own students) |
+| admissions | admin, hm |
+| reports | admin, hm, vp |
+| users, audit-log | admin |
 
 **Quality bar**
 - `npx tsc --noEmit` must pass. `npx expo export` must bundle for iOS, Android and web (`npx expo start --web` for browser testing).
 - Support light and dark mode, safe areas, pull-to-refresh, and clear loading, error and empty states.
 - Store bundle IDs are `org.aps.dashboard` (iOS and Android). Version and build numbers are managed by EAS (`autoIncrement`).
+
+**Launchers (macOS):** `Run iOS.command`, `Run Android.command`, `APS Dashboard.command` (menu) → `scripts/aps.sh [ios|android|web|phone|build-android|build-ios]`.
+
+**Deployment:** follow `docs/DEPLOYMENT.md` (EAS build/submit, TestFlight, Play internal testing, store listings, privacy forms).
 
 **When you change anything:** update this PROMPT.md (roles table, API table, screens) and the README, then add a changelog line.
 
@@ -82,7 +105,9 @@ The data shapes are defined in `src/types.ts`.
 - Whether the existing backend is the `APS-Dashboard-Azure` project, and its actual endpoint paths and role names
 - Login method: username/password (current), or SSO (Microsoft Entra ID / Google) via `expo-auth-session`
 - Whether parents can see the APS Dashboard too, or only the Parent Portal
-- Whether push notifications (announcements, absences) are needed
+- Whether push notifications (announcements, absences) are needed; Alerts is currently an in-app list
+- Final bundle ID (currently `org.aps.dashboard`), app icon, privacy policy URL
+- Which modules write data (e.g. submit leave, reply to messages, pay fees); all modules are currently display-only
 
 ---
 
@@ -90,3 +115,5 @@ The data shapes are defined in `src/types.ts`.
 - 2026-12-16: Initial version. Expo + TypeScript app with roles admin, VP, HM, teacher and student, role-based dashboards, an existing-API client with demo mode, and EAS store config.
 - 2026-12-16: Added the **Parent** role and Parent Portal (My Children tab), plus in-app links to the **APS Dashboard** and **Parent Portal** websites.
 - 2026-12-16: Added web support (`react-dom`, `react-native-web`) for testing in a browser.
+- 2026-12-16: Added **22 role-based modules** (Modules tab), the **Alerts** tab, Home Quick access, `/modules/{id}` and `/notifications` endpoints, and `docs/DEPLOYMENT.md` (App Store + Play Store steps).
+- 2026-12-16: Added double-click launchers for iOS, Android and the menu (`scripts/aps.sh`), including cloud builds of an installable Android APK and iOS for TestFlight.

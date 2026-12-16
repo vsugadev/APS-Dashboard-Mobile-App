@@ -2,23 +2,55 @@
 
 An iOS and Android app (React Native + Expo) for the APS Dashboard and Parent Portal. Each role sees only its own screens and data:
 
-| Role | Home dashboard | Tabs |
-|---|---|---|
-| Administrator | School KPIs, user accounts, reports, announcements, both portals | Home · Classes · People · Reports · Profile |
-| Head Master / Vice Principal | School KPIs, attendance by class, staff on leave, reports | Home · Classes · People · Reports · Profile |
-| Teacher | Own stats, today's classes, announcements | Home · Classes · People (own students) · Profile |
-| Student | Attendance, average, today's timetable, homework | Home · Classes (+ grades) · Profile |
-| Parent | Parent Portal: own children only, homework, announcements | Home · My Children · Profile |
+Bottom tabs: **Home · Classes (or My Children for parents) · Modules · Alerts · Profile**. The **Modules** tab shows only the modules the signed-in role may open:
+
+| Module | Admin | HM | VP | Teacher | Student | Parent |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Attendance | ✓ school | ✓ school | ✓ school | ✓ own classes | ✓ own | ✓ own children |
+| Grades | ✓ | ✓ | ✓ | ✓ gradebook | ✓ own | ✓ children |
+| Report Cards | ✓ | ✓ | ✓ | | ✓ | ✓ |
+| Homework | | | | ✓ | ✓ | ✓ |
+| Timetable | | | | ✓ | ✓ | ✓ |
+| Exams & Results | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Calendar & Events | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Notice Board | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Messages | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Documents | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Fees & Payments | ✓ summary | ✓ summary | | | ✓ own | ✓ own |
+| Library | ✓ | | | ✓ | ✓ | |
+| Transport | ✓ | ✓ | ✓ | | ✓ | ✓ |
+| Cafeteria Menu | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Behavior | ✓ | ✓ | ✓ | ✓ | | ✓ |
+| Leave | ✓ staff | ✓ staff | ✓ staff | ✓ own | | ✓ absence notes |
+| Staff Directory | ✓ | ✓ | ✓ | ✓ | | |
+| Students | ✓ | ✓ | ✓ | ✓ own classes | | |
+| User Accounts | ✓ | | | | | |
+| Admissions | ✓ | ✓ | | | | |
+| Reports & Analytics | ✓ | ✓ | ✓ | | | |
+| Audit Log | ✓ | | | | | |
 
 `PROMPT.md` is the master prompt/spec for this project. Update it whenever the app changes.
 
 ## Run it
 
+**Easiest:** double-click a launcher in Finder:
+
+| File | What it does |
+|---|---|
+| `Run iOS.command` | Installs packages if needed, opens the iOS Simulator, runs the app (needs Xcode) |
+| `Run Android.command` | Starts your Android emulator if none is running, runs the app (needs Android Studio + a virtual device) |
+| `APS Dashboard.command` | Menu: iOS, Android, web browser, your phone (Expo Go), build an installable Android APK, build iOS for TestFlight |
+
+If macOS says the file "can't be opened", right-click it, choose **Open**, then **Open** again (only needed the first time). From Terminal: `./scripts/aps.sh ios`, `android`, `web`, `phone`, `build-android` or `build-ios`.
+
+**Manually:**
+
 ```bash
-npm install --legacy-peer-deps   # or create .npmrc containing: legacy-peer-deps=true
-cp .env.example .env          # set your URLs, or leave EXPO_PUBLIC_USE_MOCK=true
-npx expo start                # scan the QR code with Expo Go, or press i / a for a simulator
+npm install --legacy-peer-deps
+cp .env.example .env
+npx expo start
 ```
+In `.env`, set your URLs, or leave `EXPO_PUBLIC_USE_MOCK=true` for demo data. Then scan the QR code with Expo Go, or press `i` / `a` for a simulator. If `.npmrc` is missing, create it with `echo "legacy-peer-deps=true" > .npmrc`.
 
 In demo mode you can sign in as `admin`, `hm`, `vp`, `teacher`, `student` or `parent` with the password `demo`. The login screen also has one-tap buttons for each role.
 
@@ -27,9 +59,9 @@ Checks: `npm run typecheck`.
 ### Test in a web browser
 
 ```bash
-npx expo start --web          # or: npm run web — opens http://localhost:8081
+npx expo start --web
 ```
-Use the browser's device toolbar (Chrome: Cmd+Option+I, then Cmd+Shift+M) to view it at phone size. The web version uses `localStorage` instead of the phone's secure storage. Use it for quick testing only; the store apps are the real product.
+This opens http://localhost:8081. Use the browser's device toolbar (Chrome: Cmd+Option+I, then Cmd+Shift+M) to view it at phone size. The web version uses `localStorage` instead of the phone's secure storage. Use it for quick testing only; the store apps are the real product.
 
 ## Configure
 
@@ -64,28 +96,16 @@ All requests send `Authorization: Bearer <token>`. **The server must enforce the
 | GET | `/reports` | admin, hm, vp | `[{id,title,period,summary,metrics?}]` |
 | GET | `/timetable` | teacher, student | `[{id,day,time,subject,room,teacher?}]` |
 | GET | `/parent/children` | parent | `[{id,name,className,attendance,average,homeworkDue}]` |
+| GET | `/modules/{id}` | per module table above; data scoped to the user | `{ stats?: Stat[], sections: [{ title, items: [{id,title,subtitle?,right?,badge?:{text,tone}}] }], footnote? }` |
+| GET | `/notifications` | all | `[{id,title,body,date,module?,unread?}]` |
+
+Module ids: `attendance, grades, report-cards, homework, timetable, exams, calendar, announcements, messages, documents, fees, library, transport, cafeteria, discipline, leave, staff, students, users, admissions, reports, audit-log`. (`staff`, `students`, `users` use `/people`; `reports` uses `/reports`.)
 
 A 401 response signs the user out. A 403 response shows "You do not have access".
 
 ## Publish to the App Store and Google Play
 
-Prerequisites: an **Apple Developer Program** account ($99/year) and a **Google Play Console** account ($25 one-time). An organization account is recommended for a school.
-
-```bash
-npm i -g eas-cli
-eas login
-eas init                          # links the project and writes the projectId into app.json
-eas build -p android --profile preview      # test APK to install on phones
-eas build -p ios --profile production       # signed iOS build (EAS manages certificates)
-eas build -p android --profile production   # signed .aab for Play
-eas submit -p ios --latest                  # uploads to App Store Connect / TestFlight
-eas submit -p android --latest              # uploads to Play (internal track)
-```
-
-1. Edit `eas.json`: set the production `EXPO_PUBLIC_*` URLs and your Apple ID, `ascAppId` and `appleTeamId`. Put the Google Play service account JSON at `secrets/play-service-account.json` (this folder is git-ignored).
-2. **App Store Connect:** create the app with bundle ID `org.aps.dashboard`. Add a privacy policy URL, the App Privacy answers (name, email, education records; linked to the user; not used for tracking) and a **demo login for Apple review**. Then test via TestFlight and submit.
-3. **Play Console:** create the app and complete Data safety, Content rating and Target audience (if students under 13 use the app, Families policy rules apply). The first upload must be done manually or through the internal track. Then promote internal → closed → production.
-4. Ship JS-only fixes without a store review: `eas update --branch production`.
+Full step-by-step guide: **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**. It covers accounts, icons, EAS builds, TestFlight, Play internal testing, store listings, privacy forms, review and updates.
 
 ## Project layout
 
@@ -95,9 +115,12 @@ src/app/                 routes (Expo Router)
   login.tsx
   (app)/_layout.tsx      role-filtered bottom tabs
   (app)/index.tsx        Home → role dashboard
-  (app)/classes.tsx  children.tsx  people.tsx  reports.tsx  profile.tsx
+  (app)/classes.tsx  children.tsx  modules.tsx  notifications.tsx  profile.tsx
+  (app)/module/[id].tsx  one screen that renders any module
+  (app)/people.tsx  reports.tsx   opened from Modules
+src/modules/registry.ts  module catalog (title, icon, group)
 src/dashboards/          one dashboard per role
-src/rbac/permissions.ts  roles → permissions → tabs
+src/rbac/permissions.ts  roles → permissions, tabs, MODULE_ACCESS
 src/api/                 SchoolApi interface, HTTP client, demo data
 src/auth/                session (SecureStore) + AuthContext
 src/components/          UI kit, portal links, permission guard

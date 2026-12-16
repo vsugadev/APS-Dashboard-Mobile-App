@@ -1,4 +1,8 @@
 import { useState } from 'react';
+import { View } from 'react-native';
+import { ModuleTile } from '../../components/ModuleTile';
+import { Card } from '../../components/ui';
+import { modulesFor } from '../../modules/registry';
 import { useAuth } from '../../auth/AuthContext';
 import { RoleBadge, Screen, Title } from '../../components/ui';
 import { AdminDashboard, LeadershipDashboard, ParentDashboard, StudentDashboard, TeacherDashboard } from '../../dashboards';
@@ -25,6 +29,11 @@ export default function Home() {
     <Screen refreshing={false} onRefresh={() => setRefreshKey((k) => k + 1)}>
       <Title subtitle={subtitle}>{`Hello, ${first}`}</Title>
       <RoleBadge role={user.role} />
+      <Card title="Quick access">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {modulesFor(user.role).slice(0, 6).map((m) => <ModuleTile key={m.id} m={m} compact />)}
+        </View>
+      </Card>
       {/* Changing the key remounts the dashboard, which reloads every section. */}
       <RefreshScope key={refreshKey}>{body}</RefreshScope>
     </Screen>

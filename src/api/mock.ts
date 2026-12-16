@@ -2,6 +2,8 @@ import type {
   Announcement, Child, ClassSection, GradeItem, Homework, Person, ReportItem, Role, Stat, TimetableSlot, User,
 } from '../types';
 import { can } from '../rbac/permissions';
+import { canOpenModule } from '../rbac/permissions';
+import { mockModuleData, mockNotifications } from './mockModules';
 import { ApiError, ForbiddenError, type LoginResult, type PeopleScope, type SchoolApi } from './types';
 
 const SCHOOL = 'APS Demo School';
@@ -204,5 +206,17 @@ export class MockSchoolApi implements SchoolApi {
       { id: 'p1', name: 'Sam Carter', className: 'Grade 8 - B', attendance: '96%', average: 'B+', homeworkDue: 3 },
       { id: 'p6', name: 'Mia Carter', className: 'Grade 5 - A', attendance: '98%', average: 'A-', homeworkDue: 1 },
     ];
+  }
+
+  async getModule(id: string) {
+    await delay();
+    const u = this.current();
+    if (!canOpenModule(u.role, id)) throw new ForbiddenError();
+    return mockModuleData(id, u);
+  }
+
+  async getNotifications() {
+    await delay();
+    return mockNotifications(this.current().role);
   }
 }

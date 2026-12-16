@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { api, type PeopleScope } from '../../api';
 import { useAuth } from '../../auth/AuthContext';
 import { Card, Empty, ErrorNote, Loading, Row, Screen, Title } from '../../components/ui';
 import { useApi } from '../../hooks/useApi';
 import { useTheme } from '../../theme';
+import { BackLink } from './module/[id]';
 import { ROLE_LABELS } from '../../types';
 
 export default function People() {
@@ -15,12 +17,16 @@ export default function People() {
     can('staff.view') && { key: 'staff', label: 'Staff' },
     can('students.view') && { key: 'students', label: user?.role === 'teacher' ? 'My students' : 'Students' },
   ].filter(Boolean)) as { key: PeopleScope; label: string }[];
-  const [scope, setScope] = useState<PeopleScope>(scopes[0]?.key ?? 'students');
+  const params = useLocalSearchParams<{ scope?: string }>();
+  const wanted = scopes.find((s) => s.key === params.scope)?.key;
+  const [scope, setScope] = useState<PeopleScope>(wanted ?? scopes[0]?.key ?? 'students');
+  useEffect(() => { if (wanted) setScope(wanted); }, [wanted]);
   const [refreshKey, setRefreshKey] = useState(0);
   const pick = (s: PeopleScope) => setScope(s);
 
   return (
     <Screen refreshing={false} onRefresh={() => setRefreshKey((k) => k + 1)}>
+      <BackLink />
       <Title>People</Title>
       {scopes.length > 1 ? (
         <View style={{ flexDirection: 'row', gap: 8 }}>
