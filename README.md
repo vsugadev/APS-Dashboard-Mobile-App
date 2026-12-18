@@ -125,3 +125,6 @@ src/api/                 SchoolApi interface, HTTP client, demo data
 src/auth/                session (SecureStore) + AuthContext
 src/components/          UI kit, portal links, permission guard
 ```
+
+## Build the iOS app locally with Xcode
+Double-click **Build iOS (Xcode).command** (or choose 7 in `APS Dashboard.command`). It checks Xcode, downloads the iOS Simulator runtime if missing, installs CocoaPods with Homebrew if missing, then runs `npx expo run:ios` and opens the app in the Simulator. Sign in with `admin` / `demo`.

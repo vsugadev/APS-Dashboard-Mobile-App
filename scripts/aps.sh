@@ -1,6 +1,6 @@
 #!/bin/bash
 # APS Dashboard launcher for macOS.
-# Usage: scripts/aps.sh [ios|android|web|phone|build-android|build-ios|menu]
+# Usage: scripts/aps.sh [ios|android|web|phone|build-android|build-ios|build-ios-local|menu]
 
 cd "$(dirname "$0")/.." || exit 1
 PROJECT_DIR="$(pwd)"
@@ -93,6 +93,47 @@ build_ios() {
   bold "When Apple finishes processing, install it on iPhones through TestFlight."
 }
 
+build_ios_local() {
+  prepare
+  # Use full Xcode even if xcode-select still points at Command Line Tools (no sudo needed)
+  [ -d /Applications/Xcode.app ] && export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+  command -v xcodebuild >/dev/null 2>&1 && xcodebuild -version >/dev/null 2>&1 \
+    || fail "Xcode not found. Install Xcode from the Mac App Store, open it once, then run this again."
+  ok "$(xcodebuild -version | head -1)"
+  xcodebuild -checkFirstLaunchStatus >/dev/null 2>&1 \
+    || fail "Xcode needs its first-launch setup. Open Xcode once and click Install, (or run: sudo xcodebuild -runFirstLaunch), then run this again."
+
+  # iOS Simulator runtime
+  if ! xcrun simctl list devices available 2>/dev/null | grep -q "iPhone"; then
+    bold "Downloading the iOS Simulator runtime (one time, several GB)..."
+    xcodebuild -downloadPlatform iOS || fail "Could not download the iOS platform. In Xcode open Settings > Components and install iOS."
+  fi
+  local udid
+  udid=$(xcrun simctl list devices available | grep -E "iPhone" | grep -v "unavailable" | head -1 | grep -oE "[0-9A-F-]{36}")
+  [ -n "$udid" ] || fail "No iPhone simulator found. In Xcode open Window > Devices and Simulators and add one."
+  ok "Simulator: $(xcrun simctl list devices | grep "$udid" | sed 's/^ *//')"
+  xcrun simctl boot "$udid" 2>/dev/null
+  open -a Simulator
+
+  # CocoaPods (needed for the native iOS project)
+  if ! command -v pod >/dev/null 2>&1; then
+    if command -v brew >/dev/null 2>&1; then
+      bold "Installing CocoaPods with Homebrew..."
+      brew install cocoapods || fail "CocoaPods install failed."
+    else
+      fail "CocoaPods is needed. Install Homebrew (https://brew.sh), then run: brew install cocoapods"
+    fi
+  fi
+  ok "CocoaPods $(pod --version)"
+
+  bold "Building the native iOS app with Xcode (first build takes 5-15 min)..."
+  export CI=1
+  npx expo run:ios --device "$udid" || fail "iOS build failed. See the messages above."
+  ok "APS Dashboard is installed and running in the iOS Simulator."
+  bold "Sign in with admin / demo (or vp, hm, teacher, student, parent)."
+  read -r -p "Press Return to close (the app keeps running)..."
+}
+
 menu() {
   clear
   bold "APS Dashboard Mobile App"
@@ -102,11 +143,12 @@ menu() {
   echo "  4) Run on my phone (Expo Go)"
   echo "  5) Build Android APK to install on phones"
   echo "  6) Build iOS app and send to TestFlight"
+  echo "  7) Build iOS app locally with Xcode (Simulator)"
   echo "  q) Quit"
   read -r -p "Choose: " c
   case "$c" in
     1) run_ios ;; 2) run_android ;; 3) run_web ;; 4) run_phone ;;
-    5) build_android ;; 6) build_ios ;; *) exit 0 ;;
+    5) build_android ;; 6) build_ios ;; 7) build_ios_local ;; *) exit 0 ;;
   esac
 }
 
@@ -117,5 +159,6 @@ case "${1:-menu}" in
   phone) run_phone ;;
   build-android) build_android ;;
   build-ios) build_ios ;;
+  build-ios-local) build_ios_local ;;
   *) menu ;;
 esac

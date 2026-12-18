@@ -92,7 +92,7 @@ The data shapes are defined in `src/types.ts`.
 - Support light and dark mode, safe areas, pull-to-refresh, and clear loading, error and empty states.
 - Store bundle IDs are `org.aps.dashboard` (iOS and Android). Version and build numbers are managed by EAS (`autoIncrement`).
 
-**Launchers (macOS):** `Run iOS.command`, `Run Android.command`, `APS Dashboard.command` (menu) → `scripts/aps.sh [ios|android|web|phone|build-android|build-ios]`.
+**Launchers (macOS):** `Run iOS.command`, `Run Android.command`, `Build iOS (Xcode).command`, `APS Dashboard.command` (menu) → `scripts/aps.sh [ios|android|web|phone|build-android|build-ios|build-ios-local]`. `build-ios-local` builds the native iOS app with Xcode (`npx expo run:ios`, CocoaPods) and runs it in the iOS Simulator; the generated `ios/` and `android/` folders are git-ignored.
 
 **Deployment:** follow `docs/DEPLOYMENT.md` (EAS build/submit, TestFlight, Play internal testing, store listings, privacy forms).
 
@@ -117,3 +117,4 @@ The data shapes are defined in `src/types.ts`.
 - 2026-12-16: Added web support (`react-dom`, `react-native-web`) for testing in a browser.
 - 2026-12-16: Added **22 role-based modules** (Modules tab), the **Alerts** tab, Home Quick access, `/modules/{id}` and `/notifications` endpoints, and `docs/DEPLOYMENT.md` (App Store + Play Store steps).
 - 2026-12-16: Added double-click launchers for iOS, Android and the menu (`scripts/aps.sh`), including cloud builds of an installable Android APK and iOS for TestFlight.
+- 2026-12-18: Added `Build iOS (Xcode).command` / `scripts/aps.sh build-ios-local` (menu option 7): a local native iOS build with Xcode into the Simulator. `ios/` and `android/` are now git-ignored.
