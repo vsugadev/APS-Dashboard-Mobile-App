@@ -35,10 +35,27 @@ prepare() {
   ok "Packages ready"
 }
 
+use_xcode() {
+  # Point at full Xcode even if xcode-select still points at Command Line Tools (no sudo needed)
+  local x
+  for x in /Applications/Xcode.app /Applications/Xcode*.app "$HOME/Applications/Xcode.app" "$HOME/Applications"/Xcode*.app; do
+    [ -d "$x/Contents/Developer" ] && { export DEVELOPER_DIR="$x/Contents/Developer"; break; }
+  done
+  [ -n "$DEVELOPER_DIR" ] || fail "Xcode.app not found in Applications. Install Xcode from the Mac App Store, then run this again. (Currently selected: $(xcode-select -p 2>/dev/null || echo none))"
+  xcodebuild -version >/dev/null 2>&1 || fail "Xcode is installed but not set up. Open Xcode once, accept the license and let it install components, then run this again."
+  ok "$(xcodebuild -version | head -1) at ${DEVELOPER_DIR%/Contents/Developer}"
+  xcodebuild -checkFirstLaunchStatus >/dev/null 2>&1 \
+    || fail "Xcode needs its first-launch setup. Open Xcode and click Install when asked (or run: sudo xcodebuild -runFirstLaunch), then run this again."
+  if ! xcrun simctl list devices available 2>/dev/null | grep -q "iPhone"; then
+    bold "Downloading the iOS Simulator runtime (one time, several GB)..."
+    xcodebuild -downloadPlatform iOS || fail "Could not download the iOS Simulator. In Xcode open Settings > Components and install iOS, then run this again."
+  fi
+  ok "iOS Simulator ready"
+}
+
 run_ios() {
   prepare
-  xcode-select -p >/dev/null 2>&1 && xcrun simctl help >/dev/null 2>&1 \
-    || fail "Xcode is needed for the iOS Simulator. Install Xcode from the Mac App Store, open it once, then run this again."
+  use_xcode
   bold "Starting the iOS Simulator..."
   open -a Simulator 2>/dev/null
   npx expo start --ios
@@ -95,19 +112,7 @@ build_ios() {
 
 build_ios_local() {
   prepare
-  # Use full Xcode even if xcode-select still points at Command Line Tools (no sudo needed)
-  [ -d /Applications/Xcode.app ] && export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
-  command -v xcodebuild >/dev/null 2>&1 && xcodebuild -version >/dev/null 2>&1 \
-    || fail "Xcode not found. Install Xcode from the Mac App Store, open it once, then run this again."
-  ok "$(xcodebuild -version | head -1)"
-  xcodebuild -checkFirstLaunchStatus >/dev/null 2>&1 \
-    || fail "Xcode needs its first-launch setup. Open Xcode once and click Install, (or run: sudo xcodebuild -runFirstLaunch), then run this again."
-
-  # iOS Simulator runtime
-  if ! xcrun simctl list devices available 2>/dev/null | grep -q "iPhone"; then
-    bold "Downloading the iOS Simulator runtime (one time, several GB)..."
-    xcodebuild -downloadPlatform iOS || fail "Could not download the iOS platform. In Xcode open Settings > Components and install iOS."
-  fi
+  use_xcode
   local udid
   udid=$(xcrun simctl list devices available | grep -E "iPhone" | grep -v "unavailable" | head -1 | grep -oE "[0-9A-F-]{36}")
   [ -n "$udid" ] || fail "No iPhone simulator found. In Xcode open Window > Devices and Simulators and add one."
